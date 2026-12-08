@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interlingo - communication across language</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdeee8;--card:#fff8f4;--soft:#fbe4de;--ink:#1e2b3a;--mute:#66707e;--line:#f1d3cc;--pink:#f3a9ba;--pinkb:#fbd3dc;--blue:#a8d4f2;--blued:#6aa8d4;--blueb:#d6ebfa;--btn:#a8d4f2;--on:#14304a}
+[data-theme=dark]{--bg:#141d27;--card:#1c2835;--soft:#243445;--ink:#eaf2fa;--mute:#9fb0c2;--line:#2f4357;--pink:#d98ba0;--pinkb:#3b2a35;--blue:#7fb8e6;--blued:#4f87b5;--blueb:#223a50;--btn:#7fb8e6;--on:#0f2233}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input,textarea{font:inherit;color:var(--ink)}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+.serif,.brand b,h1,.vh,.wword{font-family:Fraunces,Georgia,"Times New Roman",serif}
+.nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:18px;padding:14px 4vw;background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none}
+.brand .i{width:42px;height:42px;color:var(--blued)}
+.brand u{width:1px;height:34px;background:var(--mute);opacity:.5}
+.brand b{font-size:1.8rem;font-weight:600}
+.links{display:flex;gap:6px;margin:0 auto}
+.links a{padding:10px 20px;border-radius:999px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.links a:hover{background:var(--soft)}.links a.on{background:var(--btn);color:var(--on);font-weight:600}
+.pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 16px}
+.view{display:none}.view.on{display:block}
+.btn{background:var(--btn);color:var(--on);padding:12px 24px;border-radius:999px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px}
+.icon{background:transparent;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.85rem}
+#v-home{position:relative;overflow:hidden}
+.hero{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:56px 6vw 24px}
+.hero:before{content:"";position:absolute;z-index:0;left:-12vw;top:3vw;width:46vw;height:28vw;border-radius:50%;background:var(--pinkb)}
+.hero:after{content:"";position:absolute;z-index:0;right:-8vw;top:-12vw;width:36vw;height:34vw;border-radius:50%;background:var(--blueb)}
+.hero>*{position:relative;z-index:1}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--pinkb);border-radius:999px;padding:8px 18px;font-size:.95rem}
+.hero h1{font-weight:800;font-size:clamp(3rem,7.4vw,7.4rem);line-height:.92;letter-spacing:-.02em;margin:18px 0 0}
+.swoosh{display:block;width:min(46vw,420px);height:16px;margin:2px 0 18px 4vw;fill:none;stroke:var(--blued);stroke-width:5;stroke-linecap:round}
+.sub{font-size:clamp(1.05rem,1.6vw,1.5rem);margin:0;max-width:30ch}
+.sub span{background:linear-gradient(transparent 80%,var(--pink) 80% 92%,transparent 92%)}
+.sbar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:999px;padding:8px 8px 8px 20px;box-shadow:0 8px 28px rgba(150,90,80,.16);max-width:660px;margin-top:28px;border:1px solid var(--line)}
+.sbar input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:1.05rem}
+.sbar select{border:0;border-left:1px solid var(--line);background:transparent;padding:10px 6px 10px 16px;border-radius:0}
+.art{width:100%;max-width:560px;justify-self:center}
+.art .gb{fill:var(--blue)}.art .gc{fill:var(--blued)}.art .gr{fill:none;stroke:var(--pink);stroke-width:4}
+.art .bb{fill:var(--card);stroke:var(--line);stroke-width:2}.art text{fill:var(--ink)}
+.feats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:18px 6vw 120px}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 10px 16px;text-align:center;color:var(--ink);font-size:1.02rem;line-height:1.3}
+.fc:hover{transform:translateY(-3px)}
+.fc i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;background:var(--pinkb);color:var(--pink)}
+.fc:nth-child(even) i{background:var(--blueb);color:var(--blued)}
+.fc .i{width:30px;height:30px}
+.waves{position:absolute;left:0;bottom:0;width:100%;height:110px;z-index:0;pointer-events:none}
+.waves path:first-child{fill:var(--blueb)}.waves path:last-child{fill:var(--pinkb)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:16px}.plane{width:360px;flex:none;margin:-10px 0 -6px}
+.pg{max-width:1100px;margin:0 auto;padding:28px 4vw 80px}
+.vh{font-weight:800;font-size:clamp(1.9rem,3.4vw,3rem);margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:22px 26px 26px;box-shadow:0 14px 40px rgba(150,90,80,.12);margin-bottom:18px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.tabs{display:flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:6px}
+.tabs i{width:1px;height:22px;background:var(--line)}
+.tab{display:flex;align-items:center;gap:8px;background:transparent;padding:10px 18px;border-radius:999px;font-weight:500}
+.tab.on{background:var(--btn);color:var(--on)}
+.langs{display:flex;gap:8px;align-items:center}
+.sel{position:relative;display:block}
+.sel select,.fld select,.fld input{appearance:none;-webkit-appearance:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:11px 38px 11px 18px;font-weight:500}
+.sel .i{position:absolute;right:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;pointer-events:none}
+.io{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.box{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:16px 18px;min-height:230px;display:flex;flex-direction:column}
+.box textarea{flex:1;border:0;outline:0;resize:none;background:transparent;font-size:1.2rem;line-height:1.4;padding:0;min-height:140px}
+.res{flex:1;font-size:1.2rem;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:44px}
+.res.empty{color:var(--mute)}.res.err{color:#c0392b;font-size:1rem}
+.foot{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--mute);font-size:.9rem}.fx{flex:1}
+.rb{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;border:1px solid var(--line)}
+.rb:hover{background:var(--blueb)}.rb.top{position:absolute;right:14px;top:14px}
+.rb.on{color:#e0a020}.rb.on .i{fill:currentColor}
+.swapb{width:56px;height:56px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 6px 16px rgba(150,90,80,.18)}
+.tbtn{display:flex;align-items:center;gap:10px;margin:6px auto 0;background:var(--btn);color:var(--on);padding:14px 44px;border-radius:999px;font-size:1.25rem;font-weight:600;box-shadow:0 10px 24px rgba(80,140,190,.3)}
+.tbtn:disabled{opacity:.6;cursor:wait}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ul.rl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.rl li{display:flex;gap:8px}
+.rl .it{flex:1;text-align:left;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rl small{display:block;color:var(--mute)}.mute{color:var(--mute)}
+h2.h{font-size:1.2rem;margin:0 0 12px}
+.cvrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:grid;gap:6px;margin-bottom:12px}.fld label{color:var(--mute);font-size:.9rem}.fld select,.fld input{width:100%}
+.chat{min-height:240px;max-height:48vh;overflow:auto;background:var(--soft);border-radius:18px;padding:14px;display:grid;gap:10px;align-content:start;margin:6px 0 14px}
+.msg{max-width:84%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.msg.a{justify-self:start}.msg.b{justify-self:end;background:var(--blueb)}
+.msg small{display:block;color:var(--mute)}.msg .tx{font-size:1.15rem}
+.mrow{display:flex;gap:10px;margin-bottom:12px}
+.mbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:16px;border-radius:18px;background:var(--pinkb);font-weight:600}
+.mbtn.b{background:var(--blueb)}
+.cvf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cvf input[type=text]{flex:1;min-width:160px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:11px 16px}
+.wcard{text-align:center;padding:32px 22px}
+.wword{font-weight:800;font-size:clamp(2.6rem,8vw,5rem);line-height:1.05;margin:6px 0}
+.wtr{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:600;color:var(--blued);margin:18px 0 4px}
+.wsm{color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(0,0,0,.4)}dialog h2{margin:0 0 12px}
+.hbtn{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;background:var(--btn);color:var(--on);padding:11px 18px;border-radius:999px;font-weight:600;box-shadow:0 8px 20px rgba(0,0,0,.22)}
+.hbox{position:fixed;right:16px;bottom:16px;z-index:21;width:min(92vw,370px);max-height:min(82vh,640px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 16px 44px rgba(0,0,0,.3);overflow:hidden}
+.hh{display:flex;align-items:center;gap:10px;background:var(--btn);color:var(--on);padding:14px}
+.hh b{display:block;font-size:1rem}.hh small{opacity:.8}
+.hav{width:40px;height:40px;border-radius:50%;background:var(--pinkb);display:grid;place-items:center;flex:none}
+.hx{background:transparent;color:inherit;padding:6px;border-radius:8px;display:grid}
+.hm{flex:1;overflow:auto;background:var(--bg);padding:14px;display:grid;gap:10px;align-content:start}
+.bot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.93rem;line-height:1.5;max-width:94%}
+.me{justify-self:end;background:var(--btn);color:var(--on);border-radius:14px;padding:9px 13px;font-size:.93rem;max-width:82%}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;font-weight:500;font-size:.88rem}
+.tc:hover{border-color:var(--blued)}
+.tc i{width:32px;height:32px;border-radius:50%;background:var(--blueb);color:var(--blued);display:grid;place-items:center;margin-bottom:6px}
+.st{display:flex;gap:8px;align-items:flex-start;margin-top:7px}
+.st em{font-style:normal;min-width:22px;height:22px;border-radius:50%;background:var(--pinkb);font-size:.75rem;font-weight:600;display:grid;place-items:center}
+.fl{display:flex;gap:6px;flex-wrap:wrap}.fb{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mute)}
+.fb button{background:transparent;color:var(--blued);padding:2px;display:grid}
+.hf{display:flex;gap:8px;padding:10px 12px;background:var(--card);border-top:1px solid var(--line)}
+.hf input{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-width:0}
+.hs{width:42px;height:42px;border-radius:50%;background:var(--btn);color:var(--on);display:grid;place-items:center;flex:none}
+@media(max-width:900px){
+ .plane{width:170px}.pg{padding-bottom:110px}.hbtn{padding:9px 14px;font-size:.9rem;bottom:14px}
+ .nav{flex-wrap:wrap;gap:10px;padding:12px 14px}.links{order:3;width:100%;overflow-x:auto;margin:0}.links a{padding:8px 14px}
+ .brand b{font-size:1.4rem}.brand .i{width:34px;height:34px}.pill span{display:none}
+ .hero{grid-template-columns:1fr;padding:30px 18px 10px}.swoosh{margin-left:0}.art{max-width:380px}
+ .sbar{flex-wrap:wrap;border-radius:26px;padding:10px 12px}.sbar input{flex:1 1 100%;padding:6px 4px}.sbar select{border:0;flex:1}
+ .feats{padding:14px 14px 100px}
+ .card{padding:16px 14px 20px;border-radius:22px}.io{grid-template-columns:1fr}.swapb{justify-self:center;transform:rotate(90deg)}
+ .box{min-height:170px}.box textarea{min-height:100px}.tab{padding:9px 12px}.tabs span.t{display:none}.langs{width:100%}.langs .sel{flex:1}.sel select{width:100%;padding:11px 28px 11px 14px;font-size:.9rem}
+ .two,.cvrow{grid-template-columns:1fr}
+}
+</style></head>
+<body>
+<header class="nav">
+<a class="brand" href="#home"><svg class="i" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14l-3-3h-7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v10"/><path d="M14 15v2a1 1 0 0 1-1 1H6l-3 3V11a1 1 0 0 1 1-1h2"/></svg><u></u><b>Interlingo</b></a>
+<nav class="links" aria-label="Pages"><a href="#home" data-v="home">Home</a><a href="#translator" data-v="translator">Translator</a><a href="#conversation" data-v="conversation">Conversation</a><a href="#word" data-v="word">Word of the Day</a><a href="#about" data-v="about">About</a></nav>
+<button class="pill" id="gear" aria-label="Settings"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Settings</span></button>
+</header>
+
+<section class="view" id="v-home">
+<div class="hero"><div>
+<span class="tag"><svg class="i" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>Interlingo - communication across language</span>
+<h1>Language<br>Translator</h1>
+<svg class="swoosh" viewBox="0 0 400 16" preserveAspectRatio="none" aria-hidden="true"><path d="M4 12 Q200 -2 396 8"/></svg>
+<p class="sub">Translate, listen, and explore the world <span>in your own language.</span></p>
+<form class="sbar" id="sbar"><svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 14l-3-3h-7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v10"/><path d="M14 15v2a1 1 0 0 1-1 1H6l-3 3V11a1 1 0 0 1 1-1h2"/></svg><input id="hin" placeholder="Enter text to translate..." aria-label="Text to translate"><select id="hlang" aria-label="Translate to"></select><button class="btn"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>Translate</button></form>
+</div>
+<svg class="art" viewBox="0 0 520 440" role="img" aria-label="Two people talking in different languages">
+<circle cx="262" cy="232" r="176" style="fill:var(--blueb)"/><circle cx="110" cy="345" r="72" style="fill:var(--pinkb)"/>
+<ellipse cx="262" cy="414" rx="200" ry="12" style="fill:var(--line)"/>
+<path d="M70 412Q70 292 150 292Q230 292 230 412Z" fill="#f4a3b6"/><path d="M120 292Q150 318 180 292" fill="#fde3ea"/>
+<path d="M100 238Q92 292 110 306L126 268Z" fill="#5a3b46"/><path d="M200 238Q208 292 190 306L174 268Z" fill="#5a3b46"/>
+<circle cx="150" cy="240" r="46" fill="#f9d9c4"/>
+<path d="M104 238Q102 186 150 186Q198 186 196 238Q182 212 150 212Q118 212 104 238Z" fill="#5a3b46"/>
+<circle cx="132" cy="246" r="4" fill="#1e2b3a"/><circle cx="168" cy="246" r="4" fill="#1e2b3a"/><path d="M138 262Q150 274 162 262" stroke="#1e2b3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="122" cy="260" r="6" fill="#f4a3b6" opacity=".6"/><circle cx="178" cy="260" r="6" fill="#f4a3b6" opacity=".6"/>
+<path d="M300 412Q300 292 380 292Q460 292 460 412Z" style="fill:var(--blue)"/><path d="M350 292L380 330L410 292Z" fill="#fff8f4"/>
+<circle cx="380" cy="240" r="46" fill="#f0c9a8"/>
+<path d="M334 240Q330 186 380 186Q430 186 426 240Q412 208 380 210Q348 208 334 240Z" fill="#2b2f3a"/>
+<circle cx="362" cy="246" r="4" fill="#1e2b3a"/><circle cx="398" cy="246" r="4" fill="#1e2b3a"/><path d="M368 262Q380 274 392 262" stroke="#1e2b3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="352" cy="260" r="6" fill="#f4a3b6" opacity=".6"/><circle cx="408" cy="260" r="6" fill="#f4a3b6" opacity=".6"/>
+<g><rect class="bb" x="36" y="64" width="196" height="88" rx="44"/><path class="bb" d="M112 150L128 186L156 150Z"/><text x="134" y="122" font-size="44" font-family="Fraunces,Georgia,serif" font-weight="700" text-anchor="middle">Hello!</text></g>
+<g><rect class="bb" x="290" y="96" width="210" height="88" rx="44"/><path class="bb" d="M352 182L372 214L398 182Z"/><text x="395" y="155" font-size="42" font-weight="700" text-anchor="middle">नमस्ते!</text></g>
+<path d="M482 34l6 14 14 6-14 6-6 14-6-14-14-6 14-6z" fill="#f4a3b6"/><path d="M40 190l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" style="fill:var(--blued)"/><path d="M262 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" style="fill:var(--blued)"/>
+</svg></div>
+<div class="feats">
+<button class="fc" data-act="translator"><i><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i>Fast and Accurate<br>Translation</button>
+<button class="fc" data-act="voice"><i><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></i>Voice<br>Translation</button>
+<button class="fc" data-act="image"><i><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></i>Image<br>Translation</button>
+<button class="fc" data-act="translator"><i><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0116 0v3"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></i>Listen to<br>Translation</button>
+<button class="fc" data-act="history"><i><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i>Translation<br>History</button>
+</div>
+<svg class="waves" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 Q300 0 600 40 T1200 30 V110 H0z"/><path d="M0 80 Q300 40 600 75 T1200 65 V110 H0z"/></svg>
+</section>
+
+<section class="view" id="v-translator"><div class="pg">
+<div class="ph"><div><h1 class="vh">Translator</h1><p class="lead">Type, speak, or upload a photo. Pick your languages and translate.</p></div>
+<svg class="plane" viewBox="0 0 200 150" role="img" aria-label="Paper plane carrying greetings"><path d="M18 122Q56 62 108 94T172 48" style="stroke:var(--blued)" stroke-width="2.5" stroke-dasharray="6 6" fill="none" stroke-linecap="round"/><path d="M166 52L196 34L186 66L178 56Z" fill="#f4a3b6"/><path d="M178 56L186 66L184 52Z" fill="#e07f98"/>
+<rect x="16" y="20" width="64" height="28" rx="14" style="fill:var(--card);stroke:var(--line)"/><text x="48" y="39" font-size="14" font-weight="600" text-anchor="middle" style="fill:var(--ink)" font-family="Fraunces,Georgia,serif">Hello!</text>
+<rect x="104" y="108" width="80" height="28" rx="14" style="fill:var(--card);stroke:var(--line)"/><text x="144" y="127" font-size="14" font-weight="600" text-anchor="middle" style="fill:var(--ink)" font-family="Fraunces,Georgia,serif">Bonjour!</text>
+<path d="M32 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" style="fill:var(--blue)"/></svg></div>
+<div class="card">
+<div class="bar"><div class="tabs"><button class="tab on" id="tType"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span class="t">Type Text</span></button><i></i><button class="tab" id="tSpeak"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg><span class="t">Speak</span></button><i></i><button class="tab" id="tImg"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg><span class="t">Upload Image</span></button></div>
+<div class="langs"><label class="sel"><select id="src" aria-label="Translate from"></select><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label><label class="sel"><select id="tgt" aria-label="Translate to"></select><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></label></div></div>
+<div class="io">
+<div class="box"><textarea id="input" maxlength="5000" placeholder="Enter text here..." aria-label="Text to translate"></textarea>
+<div class="foot"><span id="count">0 / 5000</span><span class="fx"></span><button class="rb" id="mic" aria-label="Speak"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button><button class="rb" id="img" aria-label="Upload image or text file"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg></button></div></div>
+<button class="swapb" id="swap" aria-label="Swap languages"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg></button>
+<div class="box"><div class="res empty" id="output" aria-live="polite">Translation will appear here...</div><button class="rb top" id="listen" aria-label="Listen"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+<div class="foot"><span class="fx"></span><button class="rb" id="copy" aria-label="Copy"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></svg></button><button class="rb" id="fav" aria-label="Save to favorites"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button class="rb" id="share" aria-label="Share"><svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg></button></div></div>
+</div>
+<div class="chips" id="phrases" style="margin-top:14px"></div>
+<input type="file" id="file" accept="image/*,.txt,text/plain" hidden>
+</div>
+<button class="tbtn" id="go"><svg class="i" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z"/></svg>Translate</button>
+<div class="two" style="margin-top:26px">
+<div class="card" id="histBox"><h2 class="h">History</h2><ul class="rl" id="histList"></ul><p style="margin:12px 0 0"><button class="ghost" id="clearHist">Clear history</button></p></div>
+<div class="card" id="favBox"><h2 class="h">Favorites</h2><ul class="rl" id="favList"></ul></div>
+</div></div></section>
+
+<section class="view" id="v-conversation"><div class="pg">
+<h1 class="vh">Conversation</h1><p class="lead">Two people, two languages. Each person taps their own Speak button, and the other reads and hears the translation.</p>
+<div class="card">
+<div class="cvrow"><div class="fld"><label for="cA">Person A speaks</label><select id="cA"></select></div><div class="fld"><label for="cB">Person B speaks</label><select id="cB"></select></div></div>
+<div class="chat" id="chat" aria-live="polite"><div class="mute">Messages will show up here.</div></div>
+<div class="mrow"><button class="mbtn" id="micA"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Speak as A</button><button class="mbtn b" id="micB"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>Speak as B</button></div>
+<div class="cvf"><input type="text" id="cvt" placeholder="Or type a message" aria-label="Type a message"><button class="ghost" id="sendA">Send as A</button><button class="ghost" id="sendB">Send as B</button></div>
+<p style="margin:12px 0 0" class="mute"><label><input type="checkbox" id="autospeak" checked> Read translations aloud</label> <span id="cvnote"></span></p>
+</div></div></section>
+
+<section class="view" id="v-word"><div class="pg">
+<h1 class="vh">Word of the Day</h1><p class="lead" id="wdate"></p>
+<div class="card wcard">
+<div class="wword" id="wword"></div><p id="wmean" style="margin:0 0 4px"></p><p class="wsm" id="wex" style="margin:0"></p>
+<div class="fld" style="max-width:260px;margin:20px auto 0"><label for="wlang">See it in</label><select id="wlang"></select></div>
+<div class="wtr" id="wtr"></div><p class="wsm" id="wtrex" style="margin:0"></p>
+<div class="chips" style="justify-content:center;margin-top:20px"><button class="ghost" id="wl1">Listen to the word</button><button class="ghost" id="wl2">Listen to translation</button><button class="btn" id="wnext">Next word</button></div>
+</div></div></section>
+
+<section class="view" id="v-about"><div class="pg"><div class="card">
+<h1 class="vh">About the project</h1>
+<p>Interlingo is a web tool that translates text between 18 languages using a translation API. You can type, speak, or upload a photo or file, listen to the result, talk with another person in a different language, and learn a new word every day.</p>
+<h2 class="h">Built with</h2>
+<div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Google Translate API</span><span class="chip">MyMemory API</span><span class="chip">Web Speech API</span><span class="chip">Tesseract.js</span></div>
+<h2 class="h" style="margin-top:18px">Created by</h2><p class="mute">Add your name, course, and year here.</p>
+</div></div></section>
+
+<dialog id="set"><form method="dialog"><h2>Settings</h2>
+<div class="fld"><label for="provider">Translation service</label><select id="provider"><option value="gtx">Google Translate (free, no key)</option><option value="mymemory">MyMemory (free, no key)</option><option value="google">Google Cloud Translation (needs API key)</option></select><p class="mute" id="provNote" style="margin:4px 0 0;font-size:.85rem"></p></div>
+<div class="fld" id="keyRow" hidden><label for="apiKey">Google API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="Paste your key"></div>
+<div class="fld"><button type="button" class="ghost" id="themeBtn"></button></div>
+<button class="btn">Done</button></form></dialog>
+<button class="hbtn" id="hbtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>Need help?</button>
+<div class="hbox" id="hbox" hidden role="dialog" aria-label="Translator guide">
+<div class="hh"><span class="hav"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg></span><div style="flex:1"><b>Translator guide</b><small>Ask me how to use this website</small></div><button class="hx" id="hx" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="hm" id="hm"></div>
+<form class="hf" id="hf"><input id="hi" placeholder="Ask a question" aria-label="Ask a question" autocomplete="off"><button class="hs" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L10 14M21 3l-7 18-4-8-8-4z"/></svg></button></form>
+</div>
+<script>
+const L={en:"English",hi:"Hindi",es:"Spanish",fr:"French",de:"German",it:"Italian",pt:"Portuguese",ru:"Russian",ja:"Japanese",ko:"Korean","zh-CN":"Chinese",ar:"Arabic",bn:"Bengali",ta:"Tamil",te:"Telugu",mr:"Marathi",gu:"Gujarati",ur:"Urdu"};
+const PHRASES=["Hello","Thank you","Good morning","How much is this?","Where is the station?","I need help"];
+const WORDS=[["serendipity","A happy discovery you were not looking for.","Meeting her was pure serendipity."],["resilient","Able to recover quickly after trouble.","She stayed resilient after every setback."],["gratitude","Feeling thankful and showing it.","He wrote a note full of gratitude."],["horizon","The line where the sky meets the earth.","The sun rose over the horizon."],["kindness","Being gentle, generous, and caring.","A little kindness can change a day."],["courage","The strength to act despite fear.","It took courage to speak up."],["harmony","A pleasing mix of different parts.","The group worked in harmony."],["curious","Eager to learn or know something.","The curious child asked many questions."],["journey","A trip from one place to another.","Every journey begins with one step."],["wisdom","Good judgment gained from experience.","Wisdom comes with patience."],["bridge","Something that connects two sides.","Language is a bridge between people."],["discover","To find something for the first time.","We discover new ideas every day."],["patience","Staying calm while waiting.","Learning a language takes patience."],["together","With each other, as one group.","We are stronger together."],["hope","A feeling that good things can happen.","Hope kept her going."],["adventure","An exciting or unusual experience.","The trip was a real adventure."],["inspire","To make someone want to do something.","Her story will inspire you."],["balance","A steady state, with nothing too much.","Find balance between work and rest."],["wonder","A feeling of amazement.","The children looked on in wonder."],["welcome","A kind greeting for someone arriving.","Welcome to our home."]];
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const opts=(s,auto,d)=>{s.innerHTML=(auto?'<option value="auto">Detect Language</option>':'')+Object.entries(L).map(([c,n])=>`<option value="${c}">${n}</option>`).join('');s.value=d};
+let theme;try{theme=localStorage.getItem("theme")}catch(e){}
+theme=theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=theme;
+const tb=$("themeBtn"),lab=()=>tb.textContent=document.documentElement.dataset.theme==="dark"?"Switch to light mode":"Switch to dark mode";lab();
+tb.onclick=()=>{const m=document.documentElement.dataset.theme==="dark"?"light":"dark";document.documentElement.dataset.theme=m;try{localStorage.setItem("theme",m)}catch(e){}lab()};
+const VIEWS=["home","translator","conversation","word","about"];
+function route(){let h=location.hash.slice(1),sc=null;if(h==="history"||h==="favorites"){sc=h==="history"?"histBox":"favBox";h="translator"}if(!VIEWS.includes(h))h="home";
+  document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+h));
+  document.querySelectorAll(".links a").forEach(a=>a.classList.toggle("on",a.dataset.v===h));document.body.dataset.v=h;
+  if(sc)setTimeout(()=>$(sc).scrollIntoView({behavior:"smooth"}),60);else scrollTo(0,0)}
+addEventListener("hashchange",route);route();
+
+const src=$("src"),tgt=$("tgt"),input=$("input"),out=$("output"),prov=$("provider"),key=$("apiKey");
+opts(src,true,"auto");opts(tgt,false,"hi");opts($("hlang"),false,"hi");opts($("cA"),false,"en");opts($("cB"),false,"hi");opts($("wlang"),false,"hi");
+let last="",meta=null,recent=load("recent"),favs=load("favs");
+try{prov.value=localStorage.getItem("prov2")||"gtx";key.value=localStorage.getItem("gkey")||""}catch(e){}if(!prov.value)prov.value="gtx";
+const NOTES={gtx:"Free, no key. Best quality for everyday sentences. If it is busy, the app switches to MyMemory.",mymemory:"Free, no key. Can make mistakes on short chat text.",google:"Official Google service. Needs your own API key."};
+const keyUI=()=>{$("keyRow").hidden=prov.value!=="google";$("provNote").textContent=NOTES[prov.value]};keyUI();
+prov.onchange=()=>{try{localStorage.setItem("prov2",prov.value)}catch(e){}keyUI()};
+key.oninput=()=>{try{localStorage.setItem("gkey",key.value)}catch(e){}};
+$("gear").onclick=()=>$("set").showModal();
+
+function chunk(t,n){n=n||450;const o=[];let c="";for(const s of (t.match(/[^.!?\u0964\n]+[.!?\u0964\n]*/g)||[t])){if((c+s).length>n&&c){o.push(c);c=""}c+=s;while(c.length>n){o.push(c.slice(0,n));c=c.slice(n)}}if(c.trim())o.push(c);return o}
+async function google(t,f,to){const k=key.value.trim();if(!k)throw new Error("Add your Google API key in Settings (top right), then try again.");
+  const body={q:t,target:to,format:"text"};if(f!=="auto")body.source=f;
+  const r=await fetch("https://translation.googleapis.com/language/translate/v2?key="+encodeURIComponent(k),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d=await r.json();if(!r.ok)throw new Error("Google could not translate this: "+(d.error?.message||r.status));return d.data.translations[0].translatedText}
+async function mymemory(t,f,to){const r=await fetch("https://api.mymemory.translated.net/get?q="+encodeURIComponent(t)+"&langpair="+encodeURIComponent((f==="auto"?"Autodetect":f)+"|"+to));
+  const d=await r.json();if(d.responseStatus!==200)throw new Error("MyMemory could not translate this: "+(d.responseDetails||"unknown error"));return d.responseData.translatedText}
+async function gtx(t,f,to){const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+encodeURIComponent(f)+"&tl="+encodeURIComponent(to)+"&dt=t&q="+encodeURIComponent(t));
+  if(!r.ok)throw new Error("Google Translate is busy. Try again in a moment.");const d=await r.json();return d[0].map(x=>x[0]).join("")}
+const PR={gtx,mymemory,google};
+async function tr(text,from,to){const order=prov.value==="google"?["google"]:prov.value==="mymemory"?["mymemory"]:["gtx","mymemory"];let err;
+  for(const k of order){try{const p=[];for(const c of chunk(text,k==="gtx"?250:450))p.push(await PR[k](c,from,to));return p.join(" ")}catch(e){err=e}}throw err}
+const errMsg=e=>e instanceof TypeError?"Couldn't reach the translation service. Check your internet connection and open this file in your own browser.":e.message;
+const speak=(t,l)=>{if(!t||!("speechSynthesis" in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.speak(u)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function rec(lang,done,fail,end){if(!SR){fail("Voice input isn't supported in this browser. Try Chrome or Edge.");return}
+  const r=new SR();r.lang=lang;r.onresult=e=>done(e.results[0][0].transcript);r.onerror=()=>fail("Couldn't hear anything. Allow microphone access and try again.");if(end)r.onend=end;r.start()}
+
+function show(t,state){out.textContent=t;out.className="res"+(state?" "+state:"");last=state?"":t;$("fav").classList.toggle("on",!!last&&isFav())}
+const isFav=()=>meta&&favs.some(x=>x.text===meta.text&&x.to===meta.to);
+const upd=()=>$("count").textContent=input.value.length+" / 5000";
+input.oninput=upd;input.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")$("go").click()});
+PHRASES.forEach(p=>{const b=el("button","chip",p);b.onclick=()=>{input.value=p;upd();$("go").click()};$("phrases").append(b)});
+$("swap").onclick=()=>{if(src.value==="auto")return show("Choose a fixed source language to swap.","err");[src.value,tgt.value]=[tgt.value,src.value];if(last){input.value=last;upd();show("Press Translate to see the result.","empty")}};
+$("go").onclick=async()=>{const t=input.value.trim();
+  if(!t)return show("Type, speak, or upload something first, then press Translate.","err");
+  if(src.value===tgt.value)return show("Both languages are the same. Choose a different target language.","err");
+  const b=$("go");b.disabled=true;show("Translating...","empty");
+  try{const res=await tr(t,src.value,tgt.value);meta={text:t,result:res,from:src.value,to:tgt.value};show(res);
+    recent=[meta,...recent.filter(x=>x.text!==t)].slice(0,30);save("recent",recent);render()}catch(e){show(errMsg(e),"err")}finally{b.disabled=false}};
+$("copy").onclick=async()=>{if(!last)return;try{await navigator.clipboard.writeText(last);$("copy").style.background="var(--blueb)"}catch(e){}setTimeout(()=>$("copy").style.background="",1200)};
+$("listen").onclick=()=>speak(last,tgt.value);
+$("share").onclick=async()=>{if(!last)return;if(navigator.share){try{await navigator.share({text:last});return}catch(e){}}open("https://wa.me/?text="+encodeURIComponent(last),"_blank")};
+$("fav").onclick=()=>{if(!meta||!last)return;favs=isFav()?favs.filter(x=>!(x.text===meta.text&&x.to===meta.to)):[meta,...favs].slice(0,50);save("favs",favs);$("fav").classList.toggle("on",isFav());render()};
+function listen(){const t=$("tSpeak");t.classList.add("on");$("tType").classList.remove("on");
+  rec(src.value==="auto"?"en-US":src.value,x=>{input.value+=(input.value?" ":"")+x;upd()},m=>show(m,"err"),()=>{t.classList.remove("on");$("tType").classList.add("on")})}
+$("mic").onclick=$("tSpeak").onclick=listen;$("tType").onclick=()=>input.focus();$("img").onclick=$("tImg").onclick=()=>$("file").click();
+const TL={en:"eng",hi:"hin",es:"spa",fr:"fra",de:"deu",it:"ita",pt:"por",ru:"rus",ja:"jpn",ko:"kor","zh-CN":"chi_sim",ar:"ara",bn:"ben",ta:"tam",te:"tel",mr:"mar",gu:"guj",ur:"urd"};
+async function ocr(f){show("Reading the text in your image...","empty");
+  if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";s.onload=ok;s.onerror=()=>no(new Error("Couldn't load the image reader. Check your internet connection."));document.head.append(s)});
+  return (await Tesseract.recognize(f,TL[src.value]||"eng")).data.text.trim()}
+$("file").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const t=f.type.startsWith("image/")?await ocr(f):await f.text();if(!t)return show("No text found in that file. For an image, pick its language in the first dropdown and try again.","err");
+    input.value=t.slice(0,5000);upd();$("go").click()}catch(err){show(err.message||"Couldn't read that file.","err")}};
+function list(ul,items,isF){ul.innerHTML="";
+  if(!items.length){const li=el("li","mute",isF?"Nothing saved yet. Tap the star under a translation to save it.":"No translations yet. Your recent translations show up here.");ul.append(li);return}
+  items.forEach(h=>{const li=el("li"),b=el("button","it"),s=el("span",null,h.text.length>90?h.text.slice(0,90)+"...":h.text),m=el("small",null,(L[h.from]||"Detected")+" to "+L[h.to]+": "+(h.result.length>70?h.result.slice(0,70)+"...":h.result));
+    b.append(s,m);b.onclick=()=>{input.value=h.text;upd();if(h.from!=="auto")src.value=h.from;tgt.value=h.to;meta=h;show(h.result);scrollTo({top:0,behavior:"smooth"})};li.append(b);
+    if(isF){const x=el("button","icon","Remove");x.onclick=()=>{favs=favs.filter(y=>y!==h&&!(y.text===h.text&&y.to===h.to));save("favs",favs);render()};li.append(x)}ul.append(li)})}
+function render(){list($("histList"),recent,false);list($("favList"),favs,true)}
+$("clearHist").onclick=()=>{recent=[];save("recent",recent);render()};render();
+
+$("sbar").onsubmit=e=>{e.preventDefault();input.value=$("hin").value;upd();tgt.value=$("hlang").value;location.hash="#translator";if(input.value.trim())$("go").click()};
+document.querySelectorAll(".fc").forEach(b=>b.onclick=()=>{const a=b.dataset.act;location.hash=a==="history"?"#history":"#translator";if(a==="voice")listen();if(a==="image")$("file").click()});
+
+const chat=$("chat");let cvStarted=false;
+function bubble(side,orig,res){if(!cvStarted){chat.textContent="";cvStarted=true}const d=el("div","msg "+side);d.append(el("small",null,orig),el("div","tx",res));chat.append(d);chat.scrollTop=chat.scrollHeight;return d}
+async function converse(side,text,mic){text=text.trim();if(!text)return;const A=$("cA").value,B=$("cB").value,sel=side==="a"?A:B,to=side==="a"?B:A,from=mic?sel:"auto";
+  if(A===B)return $("cvnote").textContent="Pick two different languages.";$("cvnote").textContent="";
+  const w=bubble(side,text,"Translating...");
+  try{const res=await tr(text,from,to);w.querySelector(".tx").textContent=res;if($("autospeak").checked)speak(res,to)}catch(e){w.querySelector(".tx").textContent=errMsg(e)}}
+const say=s=>rec(s==="a"?$("cA").value:$("cB").value,t=>converse(s,t,true),m=>$("cvnote").textContent=m);
+$("micA").onclick=()=>say("a");$("micB").onclick=()=>say("b");
+$("sendA").onclick=()=>{converse("a",$("cvt").value);$("cvt").value=""};$("sendB").onclick=()=>{converse("b",$("cvt").value);$("cvt").value=""};
+
+let wi=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5)%WORDS.length,wt=0;
+$("wdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long"});
+async function showWord(){const [w,m,e]=WORDS[wi],to=$("wlang").value,id=++wt;$("wword").textContent=w;$("wmean").textContent=m;$("wex").textContent=e;$("wtr").textContent="";$("wtrex").textContent="";
+  if(to==="en")return;$("wtr").textContent="...";
+  try{const a=await tr(w,"en",to),b=await tr(e,"en",to);if(id===wt){$("wtr").textContent=a;$("wtrex").textContent=b}}catch(x){if(id===wt){$("wtr").textContent="";$("wtrex").textContent=errMsg(x)}}}
+$("wlang").onchange=showWord;$("wnext").onclick=()=>{wi=(wi+1)%WORDS.length;showWord()};
+$("wl1").onclick=()=>speak(WORDS[wi][0],"en-US");$("wl2").onclick=()=>speak($("wtr").textContent,$("wlang").value);showWord();
+
+(function(){
+const I={"robot": "<rect x=\"5\" y=\"8\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5\"/>", "x": "<path d=\"M6 6l12 12M18 6L6 18\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-8-8-4z\"/>", "translate": "<path d=\"M4 5h9M8.5 3v2M6 5c.5 4 3 7 6.5 8.5M12 5c-.5 4-3 7-6.5 8.5\"/><path d=\"M12 20l4-9 4 9M13.5 17h5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "image": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"3\"/><circle cx=\"9\" cy=\"10\" r=\"1.8\"/><path d=\"M4 18l5-5 4 4 3-3 4 4\"/>", "speaker": "<path d=\"M4 9.5v5h4l5 4v-13l-5 4z\"/><path d=\"M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11\"/>", "star": "<path d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/>", "moon": "<path d=\"M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z\"/>", "up": "<path d=\"M7 11v9H4v-9zM7 11l4-8c1.5 0 2.5 1 2.5 2.5V9H19a2 2 0 012 2.3l-1 6A2 2 0 0118 19H7\"/>", "down": "<path d=\"M7 13V4H4v9zM7 13l4 8c1.5 0 2.5-1 2.5-2.5V15H19a2 2 0 002-2.3l-1-6A2 2 0 0018 5H7\"/>"};
+const svg=(n,s)=>`<svg width="${s||20}" height="${s||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const T={
+translate:{label:"Translate text",icon:"translate",re:/translate|start|how|kaise|use|text/i,title:"Translate text in 3 steps",steps:["Pick the two languages at the top right of the card. The first one can be Detect Language.","Type your text in the left box.","Tap Translate. The result appears on the right."],next:["voice","image"]},
+voice:{label:"Use my voice",icon:"mic",re:/voice|speak|mic|bol|talk/i,title:"Voice input in 3 steps",steps:["Tap the Speak tab or the mic icon.","Allow the microphone and say your sentence.","Your words appear in the box. Tap Translate."],next:["image","listen"]},
+image:{label:"Upload image",icon:"image",re:/image|photo|picture|file|upload|txt|document/i,title:"Translate a photo or file",steps:["Tap Upload Image or the picture icon in the text box.","Choose a photo with text, or a .txt file.","For a photo, pick its language in the first dropdown so the text is read correctly. Translation starts by itself."],next:["voice","listen"]},
+listen:{label:"Listen to result",icon:"speaker",re:/listen|audio|sound|hear|sun/i,title:"Hear the translation",steps:["Translate something first.","Tap the speaker icon on the result box.","It reads the text aloud in the target language."],next:["fav","share"]},
+fav:{label:"Save favorites",icon:"star",re:/favou?rite|save|star|history|recent/i,title:"Favorites and history",steps:["Tap the star under a translation to save it.","Scroll down on the Translator page to see History and Favorites.","Tap any item to load it again."],next:["share","dark"]},
+dark:{label:"Dark mode",icon:"moon",re:/dark|light|mode|theme/i,title:"Switch dark or light mode",steps:["Tap Settings at the top right.","Choose Switch to dark mode, or Switch to light mode."],next:["key","translate"]},
+share:{label:"Copy and share",icon:"translate",hide:1,re:/copy|share|whatsapp|send|email/i,title:"Copy or share a result",steps:["Tap the copy icon to copy the translation.","Tap the share icon to send it through WhatsApp or another app."],next:["listen","fav"]},
+conv:{label:"Conversation",icon:"translate",re:/conversation|talk|chat|two|both/i,title:"Talk with someone in another language",steps:["Open Conversation and pick a language for Person A and Person B.","Each person taps their own Speak button and talks.","The other person reads and hears the translation."],next:["voice","word"]},
+word:{label:"Word of the Day",icon:"star",re:/word|daily|today|learn/i,title:"Learn a new word every day",steps:["Open Word of the Day.","Pick your language to see the translation.","Tap Listen to hear the word, or Next word for another."],next:["conv","translate"]},
+lang:{label:"Change language",icon:"translate",hide:1,re:/language|select|change|detect/i,title:"Change the languages",steps:["Use the two dropdowns at the top right of the card.","The left one is the language you write in, or Detect Language. The right one is the language you want.","Tap the swap button in the middle to flip them."],next:["translate","voice"]},
+key:{label:"Google API key",icon:"translate",hide:1,re:/key|api|google|service|mymemory/i,title:"Use the Google service",steps:["Tap Settings at the top right.","Choose Google Cloud Translation as the service.","Paste your Google API key. It is saved in this browser."],next:["dark","translate"]}
+};
+const ORDER=["voice","image","listen","fav","dark","lang","share","key","translate"],HOME=["translate","voice","image","listen","conv","word"];
+const $=id=>document.getElementById(id),hm=$("hm");
+const add=n=>{hm.append(n);hm.scrollTop=hm.scrollHeight;return n};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function grid(){const g=el("div","tg");HOME.forEach(id=>{const b=el("button","tc");b.type="button";const i=el("i");i.innerHTML=svg(T[id].icon,18);b.append(i,T[id].label);b.onclick=()=>ask(T[id].label,id);g.append(b)});add(g)}
+function reply(id){const t=T[id],d=el("div","bot");d.append(el("b",null,t.title));
+  t.steps.forEach((s,i)=>{const r=el("div","st");r.append(el("em",null,i+1),el("span",null,s));d.append(r)});add(d);
+  const fl=el("div","fl");t.next.forEach(n=>{const c=el("button","chip",T[n].label);c.type="button";c.onclick=()=>ask(T[n].label,n);fl.append(c)});
+  const all=el("button","chip","All topics");all.type="button";all.onclick=()=>{add(el("div","bot","Pick a topic:"));grid()};fl.append(all);add(fl);
+  const fb=el("div","fb");fb.append(el("span",null,"Was this helpful?"));
+  [["up","Yes"],["down","No"]].forEach(([n,l])=>{const b=el("button");b.type="button";b.setAttribute("aria-label",l);b.innerHTML=svg(n,17);b.onclick=()=>{fb.textContent=n==="up"?"Thanks for the feedback.":"Sorry about that. Try another topic or rephrase your question."};fb.append(b)});add(fb)}
+function ask(text,id){add(el("div","me",text));id=id||ORDER.find(k=>T[k].re.test(text));const w=add(el("div","bot","..."));
+  setTimeout(()=>{w.remove();if(id)reply(id);else{add(el("div","bot","I can help with translating, voice, photos, listening, favorites, sharing, and dark mode. Pick a topic:"));grid()}},300)}
+let started=false;
+$("hbtn").onclick=()=>{$("hbox").hidden=false;$("hbtn").style.display="none";
+  if(!started){started=true;add(el("div","bot","Hi! I can show you how to use this website. Tap a topic or type your question."));grid()}$("hi").focus()};
+const close=()=>{$("hbox").hidden=true;$("hbtn").style.display=""};
+$("hx").onclick=close;
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("hbox").hidden)close()});
+$("hf").onsubmit=e=>{e.preventDefault();const v=$("hi").value.trim();if(v){ask(v);$("hi").value=""}};
+})();</script></body></html>
